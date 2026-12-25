@@ -277,14 +277,6 @@
     },
 
     {
-      "path": "pages/seeGiftCard/index",
-      "style": {
-        "navigationBarTitleText": "GiftCard 礼品卡",
-        "enablePullDownRefresh": false
-      }
-    },
-
-    {
       "path": "pages/seeQrcode/index",
       "style": {
         "navigationBarTitleText": "Qrcode 二维码",
