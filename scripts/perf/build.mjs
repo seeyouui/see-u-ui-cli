@@ -4,22 +4,22 @@ import { join, resolve } from "node:path";
 
 // Build an isolated production app so both revisions share uni-app, Vue and the browser.
 const base = "e15cf60c4899a926af28e4902c05ea9321b9f5c6";
+const scenarios = {
+  table: ["index", "Select all", "table"],
+  sku: ["sku", "SKU", "sku", "popup", "number-box"],
+  area: ["area", "Area", "area", "popup"],
+};
 const scenario = process.argv[2] ?? "table";
-if (!["table", "sku"].includes(scenario)) throw Error("Expected table or sku");
-const sku = scenario === "sku";
+if (!Object.hasOwn(scenarios, scenario))
+  throw Error("Expected table, sku or area");
+const [page, title, ...components] = scenarios[scenario];
 const current = execFileSync("git", ["rev-parse", ":src"], {
   encoding: "utf8",
 }).trim();
 const work = mkdtempSync(resolve(".perf-h5-"));
 const app = join(work, "src");
 const parts = [
-  ...(sku
-    ? [
-        "components/see-sku",
-        "components/see-popup",
-        "components/see-number-box",
-      ]
-    : ["components/see-table"]),
+  ...components.map((name) => "components/see-" + name),
   "locale",
   "utils",
   "theme.scss",
@@ -50,10 +50,7 @@ for (const [label, revision] of [
 for (const name of ["index.html", "vite.config.ts", "package.json"])
   copyFileSync(name, join(work, name));
 mkdirSync(join(app, "pages/index"), { recursive: true });
-copyFileSync(
-  sku ? "scripts/perf/sku.vue" : "scripts/perf/index.vue",
-  join(app, "pages/index/index.vue"),
-);
+copyFileSync(`scripts/perf/${page}.vue`, join(app, "pages/index/index.vue"));
 writeFileSync(
   join(app, "pages.json"),
   JSON.stringify({
@@ -61,9 +58,7 @@ writeFileSync(
       {
         path: "pages/index/index",
         style: {
-          navigationBarTitleText: sku
-            ? "SeeYouUI · SKU"
-            : "SeeYouUI · Select all",
+          navigationBarTitleText: "SeeYouUI · " + title,
         },
       },
     ],
