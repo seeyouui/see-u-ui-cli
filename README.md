@@ -1,13 +1,13 @@
 <p align="center">
-  <a href="https://vitejs.dev" target="_blank" rel="noopener noreferrer">
-    <img width="180" src="https://raw.githubusercontent.com/GmhLovEDM/bolgImage/main/seeui.png" alt="Vite logo">
+  <a href="https://seeuui.cn/" target="_blank" rel="noopener noreferrer">
+    <img width="180" src="https://raw.githubusercontent.com/GmhLovEDM/bolgImage/main/seeui.png" alt="SeeYouUI logo">
   </a>
 </p>
 <br/>
 <p align="center">
-  <a href="https://www.npmjs.com/package/see-u-ui"><img src="https://img.shields.io/npm/v/vite.svg" alt="npm package"></a>
+  <a href="https://www.npmjs.com/package/see-u-ui"><img src="https://img.shields.io/npm/v/see-u-ui.svg" alt="npm package"></a>
   <!-- <a href="https://nodejs.org/en/about/previous-releases"><img src="https://img.shields.io/node/v/vite.svg" alt="node compatibility"></a> -->
-  <a href="https://github.com/GmhLovEDM/see-u-ui"><img src="https://img.shields.io/badge/github-seeui-s" alt="build status"></a>
+  <a href="https://github.com/seeyouui/see-u-ui"><img src="https://img.shields.io/badge/github-seeui-s" alt="build status"></a>
     <br />
   <a href="https://twitter.com/GmhLovEDM"><img src="https://img.shields.io/badge/Twitter-GmhLovEDM-blue" alt="discord chat"></a>
 </p>
@@ -18,9 +18,39 @@
 
 ## [官方文档：(https://www.seeuui.cn/)](https://seeuui.cn/)
 
+## 开发和构建
+
+使用 Git、Node.js 22 或 24 和 pnpm 10。安装时会通过 `prepare` 初始化固定版本的 [主库](https://github.com/seeyouui/see-u-ui)。
+
+```sh
+git clone --recurse-submodules https://github.com/seeyouui/see-u-ui-cli.git
+cd see-u-ui-cli
+pnpm install --frozen-lockfile
+pnpm dev:h5
+```
+
+运行 `pnpm type-check`、`pnpm build:h5` 和 `pnpm build:mp-weixin` 验证应用。微信构建完成后，运行 `pnpm check:mp` 核对页面、组件路径和平台样式。产物分别在 `dist/build/h5` 和 `dist/build/mp-weixin`。
+
+`src/` 是主库的 Git 子模块。GitHub 的 ZIP 不包含子模块内容。普通克隆或拉取后可运行 `pnpm run prepare`，也可使用 `git pull --recurse-submodules`。首次初始化需要访问 GitHub，已检出的版本可离线使用。组件和示例页的变更请提交到主库，主库同步流程会更新这里固定的提交。
+
+### 从旧版升级
+
+拉取前请备份 `src/` 内的本地改动和忽略文件。首次迁移后如果 `src/` 仍非空且没有 `src/.git`，把残留目录移到仓库外，再运行 `pnpm run prepare`。升级已初始化的子模块时，脚本也会在切换版本前检查本地文件。
+
+### 浏览器交互对照
+
+要复现虚拟表格的 5,000 行全选测量，先取回旧提交，再构建独立 H5 页面。需要本机有 `tar`。
+
+```sh
+git -C src fetch --depth 1 origin e15cf60c4899a926af28e4902c05ea9321b9f5c6
+pnpm perf:h5
+```
+
+按输出提示用静态服务器打开该目录，在前台标签页点击 **Run comparison**。页面交替执行两版组件，跳过两轮预热，显示其后七轮的中位数。两列时间分别计到 Vue DOM 更新、强制同步布局完成。每轮还会校验全部选中键和行顺序、清空后的事件及表头状态。测量不包含浏览器绘制时间。此命令只读取 Git 中保存的两版源码，产物目录独立于普通构建。
+
 ## 特性
 
-- 🧩 100+个组件（即将），希望让你少写点代码。
+- 🧩 200+ 个组件（主库），希望让你少写点代码。
 - 🔍 支持 TypeScript，提供完整的类型定义文件。
 - 🔧 全链路开发和设计工具体系。
 - 🔨 深入每个细节的主题定制能力。
