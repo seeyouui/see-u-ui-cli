@@ -29,9 +29,19 @@ pnpm install --frozen-lockfile
 pnpm dev:h5
 ```
 
-运行 `pnpm type-check`、`pnpm build:h5` 和 `pnpm build:mp-weixin` 验证应用。微信构建完成后，运行 `pnpm check:mp` 核对页面、组件路径和平台样式。产物分别在 `dist/build/h5` 和 `dist/build/mp-weixin`。
+运行 `pnpm type-check`、`pnpm build:h5` 和 `pnpm build:mp-weixin` 验证应用。微信构建完成后，运行 `pnpm check:mp` 核对页面、组件路径和平台样式，并检查模板实际用到的 `see-*` 标签是否已在小程序配置中注册。产物分别在 `dist/build/h5` 和 `dist/build/mp-weixin`。
 
 `src/` 是主库的 Git 子模块。GitHub 的 ZIP 不包含子模块内容。普通克隆或拉取后可运行 `pnpm run prepare`，也可使用 `git pull --recurse-submodules`。首次初始化需要访问 GitHub，已检出的版本可离线使用。组件和示例页的变更请提交到主库，主库同步流程会更新这里固定的提交。
+
+H5 演示页使用 `pages.json` 中的 easycom 规则按页引入组件。新增演示页时请在模板中直接使用组件标签，并避免让脚本里的变量与标签同名。业务项目仍可使用 `app.use(SeeYouUI)` 全量注册。
+
+可以在对应平台构建完成后一次检查多个目标。支持微信、支付宝、百度、抖音、飞书、QQ、快手、京东、小红书和鸿蒙小程序，以及 `quickapp-webview`、`quickapp-webview-huawei` 和 `quickapp-webview-union`。
+
+```sh
+pnpm build:mp-alipay
+pnpm build:mp-toutiao
+pnpm check:mp mp-alipay mp-toutiao
+```
 
 ### 从旧版升级
 
@@ -47,6 +57,8 @@ pnpm perf:h5
 ```
 
 按输出提示用静态服务器打开该目录，在前台标签页点击 **Run comparison**。页面交替执行两版组件，跳过两轮预热，显示其后七轮的中位数。两列时间分别计到 Vue DOM 更新、强制同步布局完成。每轮还会校验全部选中键和行顺序、清空后的事件及表头状态。测量不包含浏览器绘制时间。此命令只读取 Git 中保存的两版源码，产物目录独立于普通构建。
+
+使用同一个旧提交，执行 `pnpm run perf:h5 sku` 后打开新生成的目录，点击 **Run SKU comparison**。页面对比 120 和 576 个库存组合下加减数量、切换颜色的耗时。新旧版各挂载两次，第二轮交换顺序。每次预热 3 次、采样 9 次，按每版 18 个样本取中位数。每次操作都核对数量、选中的 SKU 和颜色的库存状态。计时范围与表格相同。原生输入框会异步更新，基准在计时结束后额外核对输入值和 `aria-valuenow`。
 
 ## 特性
 
