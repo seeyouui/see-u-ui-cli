@@ -1,0 +1,4 @@
+[submodule "see-u-ui"]
+	path = src
+	url = https://github.com/seeyouui/see-u-ui.git
+	shallow = true
