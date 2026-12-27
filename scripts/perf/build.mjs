@@ -3,28 +3,23 @@ import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // Build an isolated production app so both revisions share uni-app, Vue and the browser.
-const base = "e15cf60c4899a926af28e4902c05ea9321b9f5c6";
 const scenarios = {
   table: ["index", "Select all", "table"],
   sku: ["sku", "SKU", "sku", "popup", "number-box"],
   area: ["area", "Area", "area", "popup"],
+  scale: ["scale", "Large datasets", "tree", "table", "form", "form-item", "index-list"],
 };
 const scenario = process.argv[2] ?? "table";
-if (!Object.hasOwn(scenarios, scenario))
-  throw Error("Expected table, sku or area");
+if (!Object.hasOwn(scenarios, scenario)) throw Error("Expected " + Object.keys(scenarios).join(", "));
+const base =
+  scenario === "scale" ? "6d0c4aba48cef4e85aa18a5135fe68ae387fbe41" : "e15cf60c4899a926af28e4902c05ea9321b9f5c6";
 const [page, title, ...components] = scenarios[scenario];
 const current = execFileSync("git", ["rev-parse", ":src"], {
   encoding: "utf8",
 }).trim();
 const work = mkdtempSync(resolve(".perf-h5-"));
 const app = join(work, "src");
-const parts = [
-  ...components.map((name) => "components/see-" + name),
-  "locale",
-  "utils",
-  "theme.scss",
-  "index.scss",
-];
+const parts = [...components.map((name) => "components/see-" + name), "locale", "utils", "theme.scss", "index.scss"];
 
 for (const [label, revision] of [
   ["old", base],
@@ -32,23 +27,13 @@ for (const [label, revision] of [
 ]) {
   const dest = join(app, label);
   mkdirSync(dest, { recursive: true });
-  const archive = execFileSync(
-    "git",
-    [
-      "-C",
-      "src",
-      "archive",
-      revision + ":uni_modules/see-u-ui",
-      "--",
-      ...parts,
-    ],
-    { maxBuffer: 8 * 1024 * 1024 },
-  );
+  const archive = execFileSync("git", ["-C", "src", "archive", revision + ":uni_modules/see-u-ui", "--", ...parts], {
+    maxBuffer: 8 * 1024 * 1024,
+  });
   execFileSync("tar", ["-xf", "-", "-C", dest], { input: archive });
 }
 
-for (const name of ["index.html", "vite.config.ts", "package.json"])
-  copyFileSync(name, join(work, name));
+for (const name of ["index.html", "vite.config.ts", "package.json"]) copyFileSync(name, join(work, name));
 mkdirSync(join(app, "pages/index"), { recursive: true });
 copyFileSync(`scripts/perf/${page}.vue`, join(app, "pages/index/index.vue"));
 writeFileSync(
@@ -89,8 +74,4 @@ execFileSync(process.execPath, [uni, "build", "-p", "h5"], {
   stdio: "inherit",
 });
 console.log("Compared revisions", base, current);
-console.log(
-  'python -m http.server 4173 --bind 127.0.0.1 --directory "' +
-    join(work, "dist/build/h5") +
-    '"',
-);
+console.log('python -m http.server 4173 --bind 127.0.0.1 --directory "' + join(work, "dist/build/h5") + '"');
