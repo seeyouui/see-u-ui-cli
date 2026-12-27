@@ -11,12 +11,18 @@ import OldItem from "../../old/components/see-form-item/see-form-item.vue";
 import NewItem from "../../new/components/see-form-item/see-form-item.vue";
 import OldIndexList from "../../old/components/see-index-list/see-index-list.vue";
 import NewIndexList from "../../new/components/see-index-list/see-index-list.vue";
+import OldSelect from "../../old/components/see-select/see-select.vue";
+import NewSelect from "../../new/components/see-select/see-select.vue";
 
 const variants = [
-  { name: "Baseline", tree: OldTree, table: OldTable, form: OldForm, item: OldItem, list: OldIndexList },
-  { name: "Candidate", tree: NewTree, table: NewTable, form: NewForm, item: NewItem, list: NewIndexList },
+  { name: "Baseline", tree: OldTree, table: OldTable, form: OldForm, item: OldItem, list: OldIndexList, select: OldSelect },
+  { name: "Candidate", tree: NewTree, table: NewTable, form: NewForm, item: NewItem, list: NewIndexList, select: NewSelect },
 ];
 const columns = [{ key: "label", title: "Employee" }];
+const sizes = {
+  form: [100, 1000, 5000],
+  select: [100, 1000, 10000, 50000],
+};
 const warmups = 4;
 const status = ref("Ready");
 const results = ref([]);
@@ -31,10 +37,19 @@ function check(ok, label) {
 }
 
 function fixture(components, kind, size) {
+  if (kind === "select") {
+    // A remote search returns two groups. The model also retains off-page selections.
+    const options = Array.from({ length: 40 }, (_, value) => ({ value, label: "City " + value }));
+    const data = reactive([
+      { value: "a", label: "North", children: options.slice(0, 20) },
+      { value: "b", label: "South", children: options.slice(20) },
+    ]);
+    return { ...components, size, data, keys: ref(Array.from({ length: size }, (_, i) => 2 * i)), events: [] };
+  }
   const rows = Array.from({ length: size }, (_, id) =>
     kind === "list"
       ? { id, name: "Contact " + id, index: String.fromCharCode(65 + (id % 26)) }
-      : { id, label: "User " + id, quantity: id % 10, price: 12, store: id % 4 },
+      : { id: kind === "table-index" ? size + id : id, label: "User " + id, quantity: id % 10, price: 12, store: id % 4 },
   );
   const data = reactive(
     kind === "tree"
@@ -70,6 +85,7 @@ async function action(state, kind, i) {
   const form = kind === "form";
   const tree = kind === "tree";
   const list = kind === "list";
+  const select = kind === "select";
   const field = form && block.querySelector(".see-form-item");
   const target = list
     ? block.querySelector(".see-index-list__item")
@@ -77,7 +93,7 @@ async function action(state, kind, i) {
       ? block.querySelector("input")
       : tree
         ? block.querySelectorAll(".see-tree__checkbox")[6]
-        : block.querySelectorAll(".see-table__body .see-table__checkbox")[5];
+        : block.querySelectorAll(select ? ".see-select__option" : ".see-table__body .see-table__checkbox")[5];
   check(target, "Missing " + kind + " control");
   const selected = i % 2 === 0;
   const value = selected ? "B" : "A";
@@ -102,6 +118,14 @@ async function action(state, kind, i) {
       "Contact name or accessibility label",
     );
     check(block.querySelector(".see-index-list__header--virtual-float").textContent === "A", "Sticky heading");
+  } else if (select) {
+    const total = state.size + Number(selected);
+    const correct = (keys) => keys.length === total && keys.every((key, j) => key === (j === state.size ? 5 : j * 2));
+    check(state.events.length === 1 && correct(state.events[0]) && correct(state.keys.value), "Retained select values");
+    check(block.querySelectorAll(".see-select__group").length === 2, "Select groups");
+    check(block.querySelectorAll(".see-select__option.is-selected").length === 20 + Number(selected), "Select checks");
+    check(target.classList.contains("is-selected") === selected, "Select target");
+    check(block.querySelector(".see-select__tag--overflow").textContent.trim() === "+" + (total - 2), "Collapsed tags");
   } else if (form) {
     check(
       state.model.customer === value && target.value === value,
@@ -131,7 +155,7 @@ async function action(state, kind, i) {
       check(!selected || payload[0] === state.data[5], "Table row identity");
       check(block.querySelector(".see-table__header .see-table__checkbox--indeterminate"), "Table header");
     }
-    check(target.classList.contains("see-" + kind + "__checkbox--checked") === selected, "Checkbox state");
+    check(target.classList.contains(tree ? "see-tree__checkbox--checked" : "see-table__checkbox--checked") === selected, "Checkbox state");
   }
   return { dom: +(dom - start).toFixed(3), layout: +(end - start).toFixed(3) };
 }
@@ -145,17 +169,18 @@ async function run() {
   const reversed = runs++ % 2 === 1;
   const raw = [];
   try {
-    for (const kind of ["tree", "table", "list", "form"]) {
+    for (const kind of ["tree", "table", "list", "form", "select", "table-index"]) {
       task.value = kind;
-      for (const size of kind === "form" ? [100, 1000, 5000] : [100, 10000, 50000, 100000]) {
+      for (const size of sizes[kind] ?? [100, 10000, 50000, 100000]) {
         const label = kind + " · " + (kind === "tree" ? size + size / 100 : size);
         status.value = "Measuring " + label;
         const pair = variants.map((v) => fixture(v, kind, size));
         active.value = reversed ? [...pair].reverse() : pair;
         await nextTick();
         if (kind === "tree") for (const state of pair) state.instance.expandAll();
+        if (kind === "select") for (const state of pair) state.instance.open();
         await nextTick();
-        await pause();
+        await pause(kind === "select" ? 250 : 25);
         const timings = [[], []];
         for (let i = 0; i < 15; i++) {
           for (const j of (i % 2 === 1) !== reversed ? [1, 0] : [0, 1]) timings[j].push(await action(pair[j], kind, i));
@@ -200,7 +225,7 @@ function download() {
     <view class="title">SeeYouUI · Controlled interactions</view>
     <view>Baseline {{ revisions.baseline.slice(0, 8) }} · Candidate {{ revisions.candidate.slice(0, 8) }}</view>
     <view
-      >Toggle a row, rename a contact or edit a field. Times include the Vue update and synchronous layout. Four
+      >Toggle a row or option, rename a contact or edit a field. Times include the Vue update and synchronous layout. Four
       warm-ups, then eleven paired samples. Times are medians.</view
     >
     <button :disabled="busy" @click="run">Run comparison</button>
@@ -222,11 +247,11 @@ function download() {
           @on-check-change="(keys, node) => s.events.push([keys, node])"
         />
         <component
-          v-else-if="task === 'table'"
+          v-else-if="task === 'table' || task === 'table-index'"
           :is="s.table"
           :data="s.data"
           :columns="columns"
-          row-key="id"
+          :row-key="task === 'table' ? 'id' : undefined"
           virtual
           selectable
           :height="400"
@@ -240,6 +265,17 @@ function download() {
           "
         />
         <component v-else-if="task === 'list'" :is="s.list" :data="s.data" is-virtual :height="400" />
+        <component
+          v-else-if="task === 'select'"
+          :is="s.select"
+          :ref="(vm) => (s.instance = vm)"
+          :options="s.data"
+          v-model="s.keys.value"
+          is-multiple
+          is-remote
+          :max-tag-count="2"
+          @on-change="(keys) => s.events.push(keys)"
+        />
         <component v-else :is="s.form" :model="s.model" :rules="s.rules">
           <component :is="s.item" field="customer" label="Customer">
             <input v-model="s.model.customer" />
