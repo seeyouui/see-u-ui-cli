@@ -49,7 +49,7 @@ function fixture(components, kind, size) {
   const rows = Array.from({ length: size }, (_, id) =>
     kind === "list"
       ? { id, name: "Contact " + id, index: String.fromCharCode(65 + (id % 26)) }
-      : { id, label: "User " + id, quantity: id % 10, price: 12, store: id % 4 },
+      : { id: kind === "table-index" ? size + id : id, label: "User " + id, quantity: id % 10, price: 12, store: id % 4 },
   );
   const data = reactive(
     kind === "tree"
