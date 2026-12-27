@@ -1,5 +1,6 @@
 <script setup>
 import { nextTick, reactive, ref, shallowRef } from "vue";
+import revisions from "../../revisions.json";
 import OldTree from "../../old/components/see-tree/see-tree.vue";
 import NewTree from "../../new/components/see-tree/see-tree.vue";
 import OldTable from "../../old/components/see-table/see-table.vue";
@@ -16,6 +17,7 @@ const variants = [
   { name: "Candidate", tree: NewTree, table: NewTable, form: NewForm, item: NewItem, list: NewIndexList },
 ];
 const columns = [{ key: "label", title: "Employee" }];
+const warmups = 4;
 const status = ref("Ready");
 const results = ref([]);
 const active = shallowRef([]);
@@ -164,7 +166,7 @@ async function run() {
         const [a, b] = timings.map(
           (list) =>
             list
-              .slice(4)
+              .slice(warmups)
               .map((t) => t.layout)
               .sort((x, y) => x - y)[5],
         );
@@ -174,7 +176,7 @@ async function run() {
         await nextTick();
       }
     }
-    samples.value = JSON.stringify(raw);
+    samples.value = JSON.stringify({ ...revisions, browser: navigator.userAgent, warmups, samples: raw });
     status.value = "PASS · " + raw.length * 30 + " interactions checked";
   } catch (e) {
     status.value = "FAIL · " + e.message;
@@ -196,6 +198,7 @@ function download() {
 <template>
   <view class="panel">
     <view class="title">SeeYouUI · Controlled interactions</view>
+    <view>Baseline {{ revisions.baseline.slice(0, 8) }} · Candidate {{ revisions.candidate.slice(0, 8) }}</view>
     <view
       >Toggle a row, rename a contact or edit a field. Times include the Vue update and synchronous layout. Four
       warm-ups, then eleven paired samples. Times are medians.</view

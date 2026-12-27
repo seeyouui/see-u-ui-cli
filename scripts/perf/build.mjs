@@ -17,6 +17,9 @@ const [page, title, ...components] = scenarios[scenario];
 const current = execFileSync("git", ["rev-parse", ":src"], {
   encoding: "utf8",
 }).trim();
+if (scenario === "scale" && base === current) {
+  throw Error("Identical baseline and candidate. Update the CLI checkout and run pnpm run prepare.");
+}
 const work = mkdtempSync(resolve(".perf-h5-"));
 const app = join(work, "src");
 const parts = [...components.map((name) => "components/see-" + name), "locale", "utils", "theme.scss", "index.scss"];
@@ -35,6 +38,9 @@ for (const [label, revision] of [
 
 for (const name of ["index.html", "vite.config.ts", "package.json"]) copyFileSync(name, join(work, name));
 mkdirSync(join(app, "pages/index"), { recursive: true });
+if (scenario === "scale") {
+  writeFileSync(join(app, "revisions.json"), JSON.stringify({ baseline: base, candidate: current }));
+}
 copyFileSync(`scripts/perf/${page}.vue`, join(app, "pages/index/index.vue"));
 writeFileSync(
   join(app, "pages.json"),
