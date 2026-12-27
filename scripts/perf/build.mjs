@@ -7,7 +7,7 @@ const scenarios = {
   table: ["index", "Select all", "table"],
   sku: ["sku", "SKU", "sku", "popup", "number-box"],
   area: ["area", "Area", "area", "popup"],
-  scale: ["scale", "Large datasets", "tree", "table", "form", "form-item", "index-list", "select"],
+  scale: ["scale", "Large datasets", "tree", "table", "form", "form-item", "index-list", "select", "filter", "popup", "cascader"],
 };
 const scenario = process.argv[2] ?? "table";
 if (!Object.hasOwn(scenarios, scenario)) throw Error("Expected " + Object.keys(scenarios).join(", "));
