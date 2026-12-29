@@ -1,0 +1,43 @@
+packages:
+  - .
+
+allowBuilds:
+  '@parcel/watcher': false
+  core-js: false
+  core-js-pure: false
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - adm-zip@0.7.2
+
+# Give uni-app's pinned SSR renderer its exact Vue peer without downgrading the app.
+packageExtensions:
+  '@dcloudio/uni-cli-shared@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+  '@dcloudio/uni-h5@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+  '@dcloudio/uni-h5-vite@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+  '@dcloudio/uni-h5-vue@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+
+overrides:
+  # Apply fixes only to the affected transitive pins in the uni-app toolchain.
+  '@babel/core@7.25.2': 7.29.21
+  '@intlify/core-base@9.1.9': 9.1.11
+  '@intlify/shared@9.1.9': 9.1.10
+  '@intlify/vue-devtools@9.1.9': 9.1.10
+  '@intlify/message-resolver@9.1.10': 9.1.11
+  'adm-zip@0.5.16': 0.7.2
+  # Later releases reject destructuring for Vite 5's Safari 14 target.
+  'esbuild@0.20.2': 0.27.5
+  'express@4.20.0': 4.22.3
+  'jpeg-js@0.3.7': 0.4.4
+  'postcss@8.5.6': 8.5.35
+  'postcss-selector-parser@6.1.2': 6.1.6
+  'source-map-js@1.2.1': 1.2.4
+  'ws@8.18.0': 8.23.4
