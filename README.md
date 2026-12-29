@@ -38,7 +38,9 @@ pnpm dev:h5
 - App 和小程序使用项目自带的 Vue I18n 11 运行时，避免旧适配器引用已经移除的接口。升级 uni-app 时请复查别名是否仍匹配，核对中英文切换，并检查 App 端 Markdown 示例中的日志代码仍以文本显示。
 - `patches/jimp-core-0.10.3.patch` 让截图工具使用新版 phin 的回调接口与重定向处理。所有补丁都绑定到指定版本。升级相关包时请检查上游是否已经包含等效修复。
 
-更新依赖后运行以下检查。`check:ssr` 会加载刚构建的服务端产物，验证动态样式换算并渲染所有页面。`check:tools` 使用本机临时端口验证图片读取、重定向和代理请求。
+更新依赖后运行以下检查。`check:tools` 使用本机临时端口验证图片读取、重定向和代理请求。`check:i18n` 在微信小程序和 App 上编译直接使用 Vue I18n 的独立示例。
+
+`check:ssr` 按 uni-app 的服务端启动顺序验证动态样式换算并渲染所有页面。自定义 Node 服务需要在加载 `entry-server.js` 前初始化 uni-app 的 Vue 运行时，具体见 [check-ssr.mjs](scripts/check-ssr.mjs) 中的环境变量和 `rewriteSsrVue()` 调用。该初始化会注册进程级别的模块别名，建议使用独立的服务进程。
 
 ```sh
 pnpm install --frozen-lockfile --strict-peer-dependencies
@@ -46,6 +48,7 @@ pnpm peers check
 pnpm audit
 pnpm audit --prod
 pnpm check:tools
+pnpm check:i18n
 pnpm build:h5:ssr
 pnpm check:ssr
 ```

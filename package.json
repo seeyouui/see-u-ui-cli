@@ -39,7 +39,8 @@
     "perf:h5": "node scripts/perf/build.mjs",
     "check:mp": "node scripts/check-mp.mjs",
     "check:ssr": "node scripts/check-ssr.mjs",
-    "check:tools": "node scripts/check-image-proxy.mjs"
+    "check:tools": "node scripts/check-image-proxy.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030920261208003",

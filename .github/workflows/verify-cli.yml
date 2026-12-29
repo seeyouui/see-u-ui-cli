@@ -27,6 +27,7 @@ jobs:
       - run: pnpm audit --prod
       - run: pnpm type-check
       - run: pnpm check:tools
+      - run: pnpm check:i18n
       - run: pnpm build:h5
       - run: pnpm build:h5:ssr
       - run: pnpm check:ssr
