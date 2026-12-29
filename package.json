@@ -5,7 +5,7 @@
     "prepare": "node scripts/prepare.mjs",
     "dev:custom": "uni -p",
     "dev:h5": "uni",
-    "dev:h5:ssr": "uni --ssr",
+    "dev:h5:ssr": "uni --ssr --host 127.0.0.1",
     "dev:mp-alipay": "uni -p mp-alipay",
     "dev:mp-baidu": "uni -p mp-baidu",
     "dev:mp-jd": "uni -p mp-jd",
