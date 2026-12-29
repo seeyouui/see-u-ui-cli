@@ -1,0 +1,37 @@
+name: Verify CLI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm peers check
+      - run: pnpm audit
+      - run: pnpm audit --prod
+      - run: pnpm type-check
+      - run: pnpm check:tools
+      - run: pnpm check:i18n
+      - run: pnpm build:h5
+      - run: pnpm build:h5:ssr
+      - run: pnpm check:ssr
+      - run: pnpm build:mp-weixin
+      - run: pnpm check:mp
+      - run: pnpm exec uni build -p app
+      - run: pnpm exec uni build -p app-harmony

@@ -33,9 +33,25 @@ pnpm dev:h5
 
 应用使用 Vue 3.5.48。所有 uni-app 编译器和平台包统一使用 Vue 3 正式版 `3.0.0-5030920261208003`。升级时请一起核对以下约束。
 
-- `@dcloudio/uni-app` 和 `@dcloudio/vite-plugin-uni` 分别要求 `@dcloudio/types` 3.4.31 和 Vite 5.2.8。该版 Vite 依赖 Sass 1.x 的 `render` 接口，因此锁定 Sass 1.109.0。
-- uni-app 的 H5 服务端渲染依赖 `@vue/server-renderer` 3.4.21。`pnpm-workspace.yaml` 给相关编译器和 H5 包单独提供 Vue 3.4.21，并为部分传递依赖指定修复版本。升级后请运行 `pnpm peers check`、`pnpm audit` 和 `pnpm build:h5:ssr`，并验证页面能实际渲染。
-- 该版 Vite 仍有[开发服务器安全公告](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)。`pnpm dev:h5:ssr` 将 HTTP 和热更新服务绑定到本机。需要指定监听地址时，可在隔离的开发环境中使用 `pnpm exec uni --ssr --host <地址>`。避免向公网或不受信任的网络开放开发端口。
+- `@dcloudio/uni-app` 需要 `@dcloudio/types` 3.4.31。为修复 [Vite 开发服务器安全问题](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)，仅对当前版本的 `@dcloudio/vite-plugin-uni` 将 Vite 的 peer 从 5.2.8 调整到 6.4.6，并配套更新 legacy 和 Vue JSX 插件。保留 Sass 1.x 和 Vite 6 所用的 esbuild 0.25.x。`pnpm dev:h5:ssr` 的 HTTP 和热更新服务仍仅监听本机。
+- [Vue 服务端渲染器](https://github.com/advisories/GHSA-g2v6-rqmx-r4w6) 与项目 Vue 使用相同的 3.5.48 版本。`vite.config.ts` 让单文件组件和 uni-app 入口加载同一个渲染器。`patches/uni-h5-*.patch` 让它复用 uni-app 的组件实例、作用域和动态样式换算，并避免服务端导入浏览器专有的单位转换函数。
+- App 和小程序使用项目自带的 Vue I18n 11 运行时，避免旧适配器引用已经移除的接口。升级 uni-app 时请复查别名是否仍匹配，核对中英文切换，并检查 App 端 Markdown 示例中的日志代码仍以文本显示。
+- `patches/jimp-core-0.10.3.patch` 让截图工具使用新版 phin 的回调接口与重定向处理。所有补丁都绑定到指定版本。升级相关包时请检查上游是否已经包含等效修复。
+
+更新依赖后运行以下检查。`check:tools` 使用本机临时端口验证图片读取、重定向和代理请求。`check:i18n` 在微信小程序和 App 上编译直接使用 Vue I18n 的独立示例。
+
+`check:ssr` 按 uni-app 的服务端启动顺序验证动态样式换算并渲染所有页面。自定义 Node 服务需要在加载 `entry-server.js` 前初始化 uni-app 的 Vue 运行时，具体见 [check-ssr.mjs](scripts/check-ssr.mjs) 中的环境变量和 `rewriteSsrVue()` 调用。该初始化会注册进程级别的模块别名，建议使用独立的服务进程。
+
+```sh
+pnpm install --frozen-lockfile --strict-peer-dependencies
+pnpm peers check
+pnpm audit
+pnpm audit --prod
+pnpm check:tools
+pnpm check:i18n
+pnpm build:h5:ssr
+pnpm check:ssr
+```
 
 运行 `pnpm type-check`、`pnpm build:h5` 和 `pnpm build:mp-weixin` 验证应用。微信构建完成后，运行 `pnpm check:mp` 核对页面、组件路径和平台样式，并检查模板实际用到的 `see-*` 标签是否已在小程序配置中注册。产物分别在 `dist/build/h5` 和 `dist/build/mp-weixin`。
 

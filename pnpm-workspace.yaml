@@ -10,31 +10,33 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - adm-zip@0.7.2
 
-# Give uni-app's pinned SSR renderer its exact Vue peer without downgrading the app.
-packageExtensions:
-  '@dcloudio/uni-cli-shared@3.0.0-5030920261208003':
-    dependencies:
-      vue: 3.4.21
-  '@dcloudio/uni-h5@3.0.0-5030920261208003':
-    dependencies:
-      vue: 3.4.21
-  '@dcloudio/uni-h5-vite@3.0.0-5030920261208003':
-    dependencies:
-      vue: 3.4.21
-  '@dcloudio/uni-h5-vue@3.0.0-5030920261208003':
-    dependencies:
-      vue: 3.4.21
+patchedDependencies:
+  '@dcloudio/uni-h5-vite@3.0.0-5030920261208003': patches/uni-h5-vite-ssr.patch
+  '@dcloudio/uni-h5-vue@3.0.0-5030920261208003': patches/uni-h5-vue-ssr.patch
+  '@jimp/core@0.10.3': patches/jimp-core-0.10.3.patch
 
 overrides:
-  # Apply fixes only to the affected transitive pins in the uni-app toolchain.
+  # This compiler pins Vite 5.2.8 as a peer. Keep Vite 6 and its plugins together.
+  '@dcloudio/vite-plugin-uni@3.0.0-5030920261208003>vite': 6.4.6
+  '@vitejs/plugin-legacy@5.3.2': 6.1.2
+  '@vitejs/plugin-vue-jsx@3.1.0': 4.2.0
+
+  # Keep the SSR renderer on the project's Vue version and use uni-app's runtime.
+  '@vue/server-renderer@3.4.21': 3.5.48
+
+  # The project runtime replaces the bundled v9 adapter on App and MP.
+  '@intlify/core-base@9.1.9': 11.7.2
+  '@intlify/shared@9.1.9': 11.7.2
+  '@dcloudio/uni-cli-shared@3.0.0-5030920261208003>@intlify/vue-devtools': '-'
+
+  # Keep the Jimp API used by uni-automator, with phin's v3 redirect handling.
+  '@jimp/core@0.10.3>phin': 3.7.1
+  'http-proxy-agent@4.0.1': 5.0.0
+
   '@babel/core@7.25.2': 7.29.21
-  '@intlify/core-base@9.1.9': 9.1.11
-  '@intlify/shared@9.1.9': 9.1.10
-  '@intlify/vue-devtools@9.1.9': 9.1.10
-  '@intlify/message-resolver@9.1.10': 9.1.11
   'adm-zip@0.5.16': 0.7.2
-  # Later releases reject destructuring for Vite 5's Safari 14 target.
-  'esbuild@0.20.2': 0.27.5
+  # Match Vite 6's esbuild line and preserve the Safari 14 target.
+  'esbuild@0.20.2': 0.25.12
   'express@4.20.0': 4.22.3
   'jpeg-js@0.3.7': 0.4.4
   'postcss@8.5.6': 8.5.35
