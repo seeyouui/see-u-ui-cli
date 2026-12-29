@@ -1,0 +1,23 @@
+packages:
+  - .
+
+allowBuilds:
+  '@parcel/watcher': false
+  core-js: false
+  core-js-pure: false
+  esbuild: true
+
+# Give uni-app's pinned SSR renderer its exact Vue peer without downgrading the app.
+packageExtensions:
+  '@dcloudio/uni-cli-shared@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+  '@dcloudio/uni-h5@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+  '@dcloudio/uni-h5-vite@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21
+  '@dcloudio/uni-h5-vue@3.0.0-5030920261208003':
+    dependencies:
+      vue: 3.4.21

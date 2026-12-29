@@ -20,7 +20,7 @@
 
 ## 开发和构建
 
-使用 Git、Node.js 22 或 24 和 pnpm 10。安装时会通过 `prepare` 初始化固定版本的 [主库](https://github.com/seeyouui/see-u-ui)。
+推荐使用 Git、Node.js 26 和 `package.json` 指定的 pnpm 12.31.0。首次安装时会通过 `prepare` 初始化固定版本的 [主库](https://github.com/seeyouui/see-u-ui)。
 
 ```sh
 git clone --recurse-submodules https://github.com/seeyouui/see-u-ui-cli.git
@@ -29,7 +29,12 @@ pnpm install --frozen-lockfile
 pnpm dev:h5
 ```
 
-类型检查使用锁文件中的 TypeScript 5.4.5、`@vue/tsconfig` 0.5.1 和 Vue 3.5.25。`pnpm type-check` 同时检查应用和依赖声明（`skipLibCheck: false`）。从 TypeScript 4.9 升级时，请先执行 `pnpm install --frozen-lockfile`，并让编辑器使用工作区的 TypeScript 版本。
+`pnpm type-check` 使用 TypeScript 6.0.3、`vue-tsc` 3.4.5 和 `@vue/tsconfig` 0.9.1，同时检查应用和依赖声明（`skipLibCheck: false`）。升级后请让编辑器使用工作区的 TypeScript 版本。当前 `vue-tsc` 依赖 TypeScript 7 已移除的 `typescript/lib/tsc` 接口。
+
+应用使用 Vue 3.5.48。所有 uni-app 编译器和平台包统一使用 Vue 3 正式版 `3.0.0-5030920261208003`。升级时请一起核对以下约束。
+
+- `@dcloudio/uni-app` 和 `@dcloudio/vite-plugin-uni` 分别要求 `@dcloudio/types` 3.4.31 和 Vite 5.2.8。该版 Vite 依赖 Sass 1.x 的 `render` 接口，因此锁定 Sass 1.109.0。
+- uni-app 固定使用 `@vue/server-renderer` 3.4.21。`pnpm-workspace.yaml` 为引用它的编译器和 H5 包提供匹配的 Vue 3.4.21。升级后请运行 `pnpm peers check` 和 `pnpm build:h5:ssr`。
 
 运行 `pnpm type-check`、`pnpm build:h5` 和 `pnpm build:mp-weixin` 验证应用。微信构建完成后，运行 `pnpm check:mp` 核对页面、组件路径和平台样式，并检查模板实际用到的 `see-*` 标签是否已在小程序配置中注册。产物分别在 `dist/build/h5` 和 `dist/build/mp-weixin`。
 
