@@ -1,0 +1,58 @@
+diff --git a/dist/plugins/pagesJson.js b/dist/plugins/pagesJson.js
+--- a/dist/plugins/pagesJson.js
++++ b/dist/plugins/pagesJson.js
+@@ -91,6 +91,8 @@
+         return `import { upx2px, getApp } from '@dcloudio/uni-h5';${name}.uni = {};${name}.wx = {};${name}.rpx2px = upx2px`;
+     }
++    // Vite 6 validates named imports. The H5 server entry has no upx2px export.
++    const browserUnits = !ssr || (0, uni_cli_shared_1.isUniAppXWebVapor)();
+     return `
+-import {uni,upx2px,getCurrentPages,getApp,UniServiceJSBridge,UniViewJSBridge} from '@dcloudio/uni-h5'
++import {uni,${browserUnits ? "upx2px," : ""}getCurrentPages,getApp,UniServiceJSBridge,UniViewJSBridge} from '@dcloudio/uni-h5'
+ ${name}.getApp = getApp
+ ${name}.getCurrentPages = getCurrentPages
+@@ -99,5 +101,5 @@
+ ${name}.UniViewJSBridge = UniViewJSBridge
+ ${name}.UniServiceJSBridge = UniServiceJSBridge
+-${name}.rpx2px = upx2px
++${browserUnits ? name + ".rpx2px = upx2px" : ""}
+ ${name}.__setupPage = (com)=>setupPage(com)
+ `;
+diff --git a/dist/utils/ssr.js b/dist/utils/ssr.js
+--- a/dist/utils/ssr.js
++++ b/dist/utils/ssr.js
+@@ -125,10 +125,9 @@
+         vue: vueRuntime,
+         'vue/package.json': (0, uni_cli_shared_1.resolveBuiltIn)('@dcloudio/uni-h5-vue/package.json'),
+     };
+-    if ((0, uni_cli_shared_1.isUniAppXWebVapor)()) {
+-        // Web Vapor server-renderer 使用同一份 Vapor runtime-dom。
+-        aliases['@vue/runtime-dom'] = vueRuntime;
+-    }
++    // Use the same Vue instance for the SSR renderer and generated chunks.
++    aliases['@vue/runtime-dom'] = vueRuntime;
++    aliases['@vue/runtime-core'] = vueRuntime;
+     require('module-alias').addAliases(aliases);
+     // TODO vite 2.7.0 版本会定制 require 的解析，解析后缓存的文件路径会被格式化，导致 windows 平台路径不一致，导致 cache 不生效
+     if (require('os').platform() === 'win32') {
+@@ -194,7 +193,7 @@
+ function rewriteSsrRenderStyle(inputDir) {
+     const { unit, unitRatio, unitPrecision } = (0, uni_cli_shared_1.parseRpx2UnitOnce)(inputDir, 'h5');
+     const rpx2unit = (0, uni_shared_1.createRpx2Unit)(unit, unitRatio, unitPrecision);
+-    const shared = require('@vue/shared');
++    const shared = require('node:module').createRequire(require.resolve('@vue/server-renderer'))('@vue/shared');
+     const oldStringifyStyle = shared.stringifyStyle;
+     shared.stringifyStyle = (styles) => rpx2unit(oldStringifyStyle(styles));
+     const serverRender = require('@vue/server-renderer');
+diff --git a/lib/ssr/define.js b/lib/ssr/define.js
+--- a/lib/ssr/define.js
++++ b/lib/ssr/define.js
+@@ -14,7 +14,7 @@
+   });
+   const { createRpx2Unit } = require('@dcloudio/uni-shared')
+   const rpx2unit = createRpx2Unit(__UNIT__, __UNIT_RATIO__, __UNIT_PRECISION__)
+-  const shared = require('@vue/shared')
++  const shared = require('node:module').createRequire(require.resolve('@vue/server-renderer'))('@vue/shared')
+   const oldStringifyStyle = shared.stringifyStyle
+   shared.stringifyStyle = (styles) => rpx2unit(oldStringifyStyle(styles))
+   const serverRender = require('@vue/server-renderer')

@@ -37,7 +37,9 @@
     "build:quickapp-webview-union": "uni build -p quickapp-webview-union",
     "type-check": "vue-tsc --noEmit",
     "perf:h5": "node scripts/perf/build.mjs",
-    "check:mp": "node scripts/check-mp.mjs"
+    "check:mp": "node scripts/check-mp.mjs",
+    "check:ssr": "node scripts/check-ssr.mjs",
+    "check:tools": "node scripts/check-image-proxy.mjs"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030920261208003",
@@ -56,6 +58,8 @@
     "@dcloudio/uni-mp-weixin": "3.0.0-5030920261208003",
     "@dcloudio/uni-mp-xhs": "3.0.0-5030920261208003",
     "@dcloudio/uni-quickapp-webview": "3.0.0-5030920261208003",
+    "@dcloudio/uni-shared": "3.0.0-5030920261208003",
+    "@vue/server-renderer": "3.5.48",
     "vue": "3.5.48",
     "vuex": "4.1.0",
     "vue-i18n": "11.7.2"
@@ -71,7 +75,7 @@
     "sass": "1.109.0",
     "sass-loader": "17.2.0",
     "typescript": "6.0.3",
-    "vite": "5.2.8",
+    "vite": "6.4.6",
     "vue-tsc": "3.4.5"
   },
   "packageManager": "pnpm@12.31.0"

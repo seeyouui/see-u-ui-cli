@@ -1,0 +1,56 @@
+diff --git a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -195,9 +195,4 @@
+     if (err) {
+       return cb(err);
+     }
+-
+-    if ('headers' in response && 'location' in response.headers) {
+-      options.url = response.headers.location;
+-      return loadFromURL(options, cb);
+-    }
+
+diff --git a/dist/request.js b/dist/request.js
+--- a/dist/request.js
++++ b/dist/request.js
+@@ -58,8 +58,9 @@
+     var options = Object.assign({}, _ref);
+
+-    var p = require('phin');
++    var p = require('phin').unpromisified;
+
+     p(_objectSpread({
+-      compression: true
++      compression: true,
++      followRedirects: true
+     }, options), function (err, res) {
+       if (err === null) {
+diff --git a/es/index.js b/es/index.js
+--- a/es/index.js
++++ b/es/index.js
+@@ -105,9 +105,4 @@
+     if (err) {
+       return cb(err);
+     }
+-
+-    if ('headers' in response && 'location' in response.headers) {
+-      options.url = response.headers.location;
+-      return loadFromURL(options, cb);
+-    }
+
+diff --git a/es/request.js b/es/request.js
+--- a/es/request.js
++++ b/es/request.js
+@@ -40,8 +40,9 @@
+     var options = (0, _extends2["default"])({}, _ref);
+
+-    var p = require('phin');
++    var p = require('phin').unpromisified;
+
+     p(_objectSpread({
+-      compression: true
++      compression: true,
++      followRedirects: true
+     }, options), function (err, res) {
+       if (err === null) {

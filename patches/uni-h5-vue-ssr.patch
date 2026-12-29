@@ -1,0 +1,17 @@
+diff --git a/dist/vue.runtime.cjs.js b/dist/vue.runtime.cjs.js
+--- a/dist/vue.runtime.cjs.js
++++ b/dist/vue.runtime.cjs.js
+@@ -9482,7 +9482,12 @@
+   renderComponentRoot,
+   setCurrentRenderingInstance,
+   isVNode: isVNode,
+-  normalizeVNode
++  normalizeVNode,
++  // Keep Vue 3.5 SSR on the components and warning context of this runtime.
++  getComponentPublicInstance: instance => getExposeProxy(instance) || instance.proxy,
++  ensureValidVNode,
++  pushWarningContext,
++  popWarningContext
+ };
+ const ssrUtils = _ssrUtils ;
+ const resolveFilter = null;
