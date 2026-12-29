@@ -29,6 +29,8 @@ pnpm install --frozen-lockfile
 pnpm dev:h5
 ```
 
+类型检查使用锁文件中的 TypeScript 5.4.5、`@vue/tsconfig` 0.5.1 和 Vue 3.5.25。`pnpm type-check` 同时检查应用和依赖声明（`skipLibCheck: false`）。从 TypeScript 4.9 升级时，请先执行 `pnpm install --frozen-lockfile`，并让编辑器使用工作区的 TypeScript 版本。
+
 运行 `pnpm type-check`、`pnpm build:h5` 和 `pnpm build:mp-weixin` 验证应用。微信构建完成后，运行 `pnpm check:mp` 核对页面、组件路径和平台样式，并检查模板实际用到的 `see-*` 标签是否已在小程序配置中注册。产物分别在 `dist/build/h5` 和 `dist/build/mp-weixin`。
 
 `src/` 是主库的 Git 子模块。GitHub 的 ZIP 不包含子模块内容。普通克隆或拉取后可运行 `pnpm run prepare`，也可使用 `git pull --recurse-submodules`。首次初始化需要访问 GitHub，已检出的版本可离线使用。组件和示例页的变更请提交到主库，主库同步流程会更新这里固定的提交。
